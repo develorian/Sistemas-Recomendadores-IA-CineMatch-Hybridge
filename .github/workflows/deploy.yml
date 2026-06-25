@@ -1,0 +1,33 @@
+name: Deploy MVP System to Dokploy
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  test-and-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar Código de GitHub
+        uses: actions/checkout@v4
+
+      - name: Inicializar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Validar Sintaxis de Código (Linter)
+        run: |
+          pip install flake8
+          # Detiene la construcción si hay errores de sintaxis críticos de Python
+          flake8 backend/app --count --select=E9,F63,F7,F82 --show-source --statistics
+
+  deploy:
+    needs: test-and-validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Disparar Webhook de Redespliegue en Dokploy
+        # Reemplaza con la URL del webhook específico proporcionada en tu panel de Dokploy
+        run: |
+          curl -X POST "${{ secrets.DOKPLOY_WEBHOOK_URL }}" \
+          -H "Content-Type: application/json"
